@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Baihaqi Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#070b14;--card:#0f172a;--neon:#00d4ff;--pink:#ff2e7e;--green:#00ff88;--wa:#25D366;--tg:#0088cc}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+  body{background:var(--bg);color:#fff;min-height:100vh}
+  header{position:sticky;top:0;z-index:50;background:#0a0f1a;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b}
+.logo{font-size:1.3rem;font-weight:900;color:var(--neon);text-shadow:0 0 10px var(--neon)}
+.header-right{display:flex;align-items:center;gap:6px}
+.btn-grad{padding:8px 12px;background:linear-gradient(135deg,#00d4ff 0%, #ff2e7e 100%);border:none;border-radius:12px;color:#000;font-weight:700;cursor:pointer;font-size:0.85rem}
+.container{max-width:1000px;margin:20px auto;padding:15px}
+  h2.center{text-align:center;font-size:1.8rem;margin-bottom:25px;font-weight:900;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:20px}
+.card{background:#0f172a;border:1px solid #1e293b;padding:18px;border-radius:18px}
+.price{font-size:1.5rem;color:var(--green);font-weight:700;margin:12px 0}
+.payment-box{background:#0f172a;padding:20px;border-radius:18px;border:2px dashed var(--neon);text-align:center;margin-top:30px}
+.qris{width:200px;border-radius:12px;border:2px solid #fff;margin:10px 0}
+.dana-box{background:#1e293b;padding:10px;border-radius:10px;font-size:1rem;margin:10px 0;font-weight:700}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);justify-content:center;align-items:center;z-index:100}
+.modal-content{background:#0f172a;padding:25px;border-radius:18px;width:90%;max-width:450px;border:2px solid var(--neon)}
+  input{width:100%;padding:12px;margin:8px 0;background:#1e293b;border:1px solid #334155;border-radius:10px;color:#fff}
+/* TOMBOL MUSIK DIHAPUS DARI SINI */
+.toast{position:fixed;top:20px;right:20px;background:var(--green);color:#000;padding:12px 20px;border-radius:10px;display:none;z-index:200;font-weight:700}
+.toast.error{background:var(--pink);color:#fff}
+.hidden{display:none!important}
+.download-btn{background:var(--green);color:#000;text-decoration:none;display:inline-block;padding:10px 16px;border-radius:14px;font-weight:700}
+  footer{margin-top:40px;padding:20px 15px;background:#0f172a;border-top:2px solid #1e293b;text-align:center}
+.cs-box{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn-wa{background:var(--wa);color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px;font-weight:700}
+.btn-tg{background:var(--tg);color:#fff;text-decoration:none;padding:10px 16px;border-radius:12px;font-weight:700}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BAIHAQI<br>STORE</div>
+  <div id="headerRight" class="header-right hidden">
+    <span>Halo, <b id="uName"></b></span>
+    <button class="btn-grad" onclick="showRiwayat()">Riwayat</button>
+    <button class="btn-grad" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<!-- AUDIO DISEMBUNYIKAN TAPI TETEP JALAN -->
+<audio id="bgm" loop autoplay></audio>
+<audio id="notif"><source src="https://cdn.pixabay.com/audio/2024/12/16/audio_2c3b1a0d4e.mp3" type="audio/mpeg"></audio>
+<audio id="notifLunas"><source src="https://cdn.pixabay.com/audio/2025/04/25/audio_3f4a5b6c7d.mp3" type="audio/mpeg"></audio>
+<div class="toast" id="toast">Berhasil!</div>
+
+<div id="gatePage">
+  <div style="display:flex;justify-content:center;align-items:center;min-height:100vh;text-align:center;flex-direction:column;padding:20px">
+    <h1 style="font-size:3rem;font-weight:900;color:var(--neon)">BAIHAQI<br>STORE</h1>
+    <p style="color:#94a3b8;margin:20px 0">Login dulu untuk akses produk digital</p>
+    <div style="display:flex;gap:12px">
+      <button class="btn-grad" onclick="openModal('loginModal')">Login</button>
+      <button class="btn-grad" onclick="openModal('regModal')">Daftar</button>
+    </div>
+  </div>
+</div>
+
+<div class="container hidden" id="mainPage">
+  <h2 class="center">PRODUK DIGITAL<br>TERLARIS</h2>
+  <div class="grid" id="produkGrid"></div>
+  <div class="payment-box">
+    <h2 style="color:var(--neon)">CARA PEMBAYARAN</h2>
+    <h3>DANA</h3>
+    <div class="dana-box">0896-8796-9076 <br><small>a.n BAIHAQI</small></div>
+    <h3>QRIS</h3>
+    <img src="https://files.catbox.moe/6w4h2v.jpg" class="qris" alt="QRIS">
+  </div>
+</div>
+
+<footer>
+  <h3 style="color:var(--neon)">Butuh Bantuan?</h3>
+  <div class="cs-box">
+    <a href="https://wa.me/6289687969076" target="_blank" class="btn-wa">📱 WhatsApp</a>
+    <a href="https://t.me/biyanch" target="_blank" class="btn-tg">✈️ Telegram</a>
+  </div>
+</footer>
+
+<div class="modal" id="loginModal"><div class="modal-content"><h2>Login</h2>
+  <input id="logEmail" type="email" placeholder="Email"><input id="logPass" type="password" placeholder="Password">
+  <button class="btn-grad" onclick="login()">Masuk</button><button class="btn-grad" onclick="closeModal('loginModal')">Tutup</button>
+</div></div>
+
+<div class="modal" id="regModal"><div class="modal-content"><h2>Daftar Akun</h2>
+  <input id="regNama" placeholder="Nama Lengkap"><input id="regEmail" type="email" placeholder="Email"><input id="regPass" type="password" placeholder="Password min 4 karakter">
+  <button class="btn-grad" onclick="register()">Daftar</button><button class="btn-grad" onclick="closeModal('regModal')">Tutup</button>
+</div></div>
+
+<div class="modal" id="buyModal"><div class="modal-content"><h2 id="bNama"></h2>
+  <p>Total Bayar: <b id="bHarga"></b></p>
+  <input id="buktiFile" type="file" accept="image/*">
+  <button class="btn-grad" onclick="confirmBuy()">Kirim Bukti</button><button class="btn-grad" onclick="closeModal('buyModal')">Batal</button>
+</div></div>
+
+<div class="modal" id="riwayatModal"><div class="modal-content"><h2>Riwayat Transaksi</h2><div id="riwayatList"></div><button class="btn-grad" onclick="closeModal('riwayatModal')">Tutup</button></div></div>
+
+<script>
+const defaultProduk = [
+  {id:1,nama:"Paket Script Web Premium",desc:"50+ Script landing page",harga:25000,link:""},
+  {id:2,nama:"Template Canva 500+",desc:"Template IG, Banner, CV",harga:15000,link:""}
+];
+
+function getDB(){
+  return {
+    users: JSON.parse(localStorage.getItem('bs_users'))||[],
+    produk: JSON.parse(localStorage.getItem('bs_produk'))||defaultProduk,
+    transaksi: JSON.parse(localStorage.getItem('bs_transaksi'))||[],
+    login: JSON.parse(localStorage.getItem('bs_login'))||null,
+    audioLink: localStorage.getItem('bs_audio_link')||'https://cdn.pixabay.com/audio/2025/07/20/audio_9b8b2a1c3d.mp3'
+  }
+}
+function setDB(k,v){localStorage.setItem(k,JSON.stringify(v)); window.dispatchEvent(new Event('storage'))}
+let tempBuy=null;
+
+function openModal(id){document.getElementById(id).style.display='flex'}
+function closeModal(id){document.getElementById(id).style.display='none'}
+function toast(msg,type='ok'){let t=document.getElementById('toast');t.innerText=msg;t.className='toast '+(type=='err'?'error':'');t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+
+function register(){
+  let db=getDB();
+  let n=regNama.value.trim(),e=regEmail.value.trim().toLowerCase(),p=regPass.value;
+  if(!n||!e||!p)return toast('Isi semua data','err');
+  if(p.length<4)return toast('Password minimal 4 karakter','err');
+  if(db.users.find(x=>x.email==e))return toast('Email sudah terdaftar','err');
+  let newUser={nama:n,email:e,pass:p};
+  db.users.push(newUser);
+  setDB('bs_users',db.users);
+  setDB('bs_login',newUser);
+  regNama.value='';regEmail.value='';regPass.value='';
+  closeModal('regModal');
+  updateUI();
+  toast('Daftar & Login Berhasil');
+}
+
+function login(){
+  let db=getDB();
+  let e=logEmail.value.trim().toLowerCase(),p=logPass.value;
+  let u=db.users.find(x=>x.email==e&&x.pass==p);
+  if(!u)return toast('Email atau Password salah','err');
+  setDB('bs_login',u);
+  logEmail.value='';logPass.value='';
+  closeModal('loginModal');
+  updateUI();
+  toast('Login Berhasil');
+}
+
+function logout(){localStorage.removeItem('bs_login');updateUI()}
+
+function updateUI(){
+  let db=getDB();
+  if(db.login){
+    gatePage.classList.add('hidden');
+    mainPage.classList.remove('hidden');
+    headerRight.classList.remove('hidden');
+    uName.innerText=db.login.nama;
+  }else{
+    gatePage.classList.remove('hidden');
+    mainPage.classList.add('hidden');
+    headerRight.classList.add('hidden');
+  }
+  produkGrid.innerHTML=db.produk.map(p=>`<div class="card"><h3>${p.nama}</h3><p>${p.desc}</p><div class="price">Rp ${p.harga.toLocaleString('id-ID')}</div><button class="btn-grad" onclick="buy(${p.id})">Beli Sekarang</button></div>`).join('');
+  
+  // AUTO PLAY MUSIK DARI LINK ADMIN
+  bgm.src = db.audioLink;
+  bgm.volume = 0.5;
+  bgm.play().catch(()=>{
+    // kalo diblok browser, play pas user klik pertama
+    document.addEventListener('click', ()=>bgm.play(), {once:true})
+  });
+}
+
+function buy(id){
+  let db=getDB();if(!db.login)return toast('Login dulu','err');
+  tempBuy=db.produk.find(x=>x.id==id);
+  bNama.innerText=tempBuy.nama;
+  bHarga.innerText='Rp '+tempBuy.harga.toLocaleString('id-ID');
+  openModal('buyModal')
+}
+
+function confirmBuy(){
+  let db=getDB();let file=buktiFile.files[0];if(!file)return toast('Upload bukti bayar','err');
+  let reader=new FileReader();
+  reader.onload=function(e){
+    db.transaksi.push({id:Date.now(),user:db.login.email,produk:tempBuy.nama,harga:tempBuy.harga,status:'Menunggu Verifikasi',waktu:new Date().toLocaleString(),produkId:tempBuy.id,bukti:e.target.result});
+    setDB('bs_transaksi',db.transaksi);
+    notif.play();toast('Bukti terkirim!');closeModal('buyModal');buktiFile.value='';
+  }
+  reader.readAsDataURL(file);
+}
+
+function showRiwayat(){
+  let db=getDB();let list=db.transaksi.filter(t=>t.user==db.login.email);
+  riwayatList.innerHTML=list.length?list.map(t=>{
+    let p=db.produk.find(x=>x.id==t.produkId);
+    let btn=t.status=='Lunas'&&p?.link?`<a href="${p.link}" target="_blank" class="download-btn">Download</a>`:`<button class="btn-grad" disabled>Menunggu</button>`;
+    return `<div class="card"><b>${t.produk}</b><br>Rp ${t.harga.toLocaleString('id-ID')}<br>Status: ${t.status}<br><small>${t.waktu}</small><br><br>${btn}</div>`
+  }).join(''):'Belum ada transaksi';
+  openModal('riwayatModal');
+}
+
+// HAPUS FUNGSI toggleMusic() KARENA TOMBOLNYA UDAH DIHAPUS
+
+// AUTO REFRESH
+window.addEventListener('storage', updateUI);
+
+window.onload=()=>{
+  let db=getDB();
+  if(db.produk.length==0)setDB('bs_produk',defaultProduk);
+  updateUI();
+}
+</script>
+</body>
+</html>
